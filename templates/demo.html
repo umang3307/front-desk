@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Front Desk: a receptionist chatbot that asks when it is unsure</title>
+<meta name="description" content="A working demo of a receptionist chatbot for a dental clinic. It answers from the clinic's own documents, books real times, and asks the team when it doesn't know.">
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="split" data-show="patient">
+<nav class="tabs" aria-label="Choose a side">
+  <button type="button" data-tab="patient" aria-pressed="true">Patient's side</button>
+  <button type="button" data-tab="clinic" aria-pressed="false">Clinic's side <span class="dot" hidden></span></button>
+</nav>
+<section class="patient" aria-label="Patient's chat">
+  <header>
+    <div><h1>Marigold Dental</h1><p>A made-up clinic, for this demo</p></div>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button>
+    </div>
+  </header>
+  {% include "_chat.html" %}
+</section>
+<main class="clinic" aria-label="Clinic's desk">{% include "_desk.html" %}</main>
+<script src="/static/chat.js" type="module"></script>
+<script src="/static/desk.js" type="module"></script>
+</body>
+</html>

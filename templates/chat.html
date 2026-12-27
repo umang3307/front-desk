@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat with Marigold Dental</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="embed">
+<section class="patient" aria-label="Chat">
+  <header>
+    <div><h1>Marigold Dental</h1></div>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button>
+    </div>
+  </header>
+  {% include "_chat.html" %}
+</section>
+<script src="/static/chat.js" type="module"></script>
+</body>
+</html>

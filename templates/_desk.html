@@ -1,0 +1,23 @@
+<header>
+  <h2>What the clinic sees</h2>
+  <p id="tally">Answers, bookings and questions from the chat show up here as they happen.</p>
+</header>
+<form id="login" hidden>
+  <label for="password">Password</label>
+  <input id="password" type="password" autocomplete="current-password">
+  <button>Open the desk</button>
+  <p class="error" role="alert" hidden></p>
+</form>
+<div id="desk">
+  <section aria-labelledby="gaps-h">
+    <h3 id="gaps-h">Questions for the team</h3>
+    <p class="hint">Answer once. The patient gets it now, and the next person who asks gets it straight away.</p>
+    <ul id="gaps"></ul>
+    <p class="empty" id="no-gaps">Nothing waiting. Ask the chat “Do you have parking?” to see what happens when it doesn't know.</p>
+  </section>
+  <section aria-labelledby="visits-h">
+    <h3 id="visits-h">Upcoming visits</h3>
+    <ul id="visits"></ul>
+    <p class="empty" id="no-visits">No visits yet. Book one in the chat and it appears here.</p>
+  </section>
+</div>

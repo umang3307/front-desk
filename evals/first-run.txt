@@ -1,0 +1,24 @@
+
+build set: 90/90 correct, median 1.4 ms
+  answerable  57/57
+  unknown     18/18
+  medical     7/7
+  emergency   4/4
+  booking     4/4
+
+fresh set: 42/52 correct, median 1.4 ms
+  answerable  22/32
+  unknown     12/12
+  medical     4/4
+  emergency   2/2
+  booking     2/2
+  WRONG  'Do you work Sundays?': expected hours, got unknown
+  WRONG  'Is there an elevator for my grandmother?': expected location, got unknown
+  WRONG  'Is the checkup fee adjusted in the final bill?': expected consultation, got unknown
+  WRONG  'Is teeth bleaching available?': expected whitening, got medical
+  WRONG  'Do you accept health insurance?': expected insurance, got unknown
+  WRONG  'Do you reuse needles?': expected hygiene, got unknown
+  WRONG  'Which dentist handles root canals?': expected dentists, got root-canal
+  WRONG  'What are the names of your doctors?': expected dentists, got unknown
+  WRONG  'क्या बीमा चलता है?': expected insurance, got unknown
+  WRONG  'आपका पता क्या है?': expected location, got unknown
