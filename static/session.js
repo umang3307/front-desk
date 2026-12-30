@@ -1,6 +1,8 @@
 // One demo per visitor, shared by the website, the chat and the clinic's screen.
 const KEY = "front-desk";
 let token = "";
+// A request that gets no answer ends after 30 seconds, so nobody is left watching the dots.
+const giveUp = () => AbortSignal.timeout?.(30000);
 
 const stored = () => {
   try {
@@ -14,7 +16,7 @@ export async function begin(fresh) {
   const known = stored();
   token = known && !(fresh && known === token) ? known : "";
   if (token) return;
-  const response = await fetch("/api/session", { method: "POST" });
+  const response = await fetch("/api/session", { method: "POST", signal: giveUp() });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || "Can't start the chat. Reload the page.");
   token = data.token;
@@ -36,6 +38,7 @@ export async function api(path, method = "GET", body, headers = { "X-Session": t
     method,
     headers: { "Content-Type": "application/json", ...headers },
     body: body && JSON.stringify(body),
+    signal: giveUp(),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok)
