@@ -62,7 +62,7 @@ The AI describes and the code decides:
 
 Nearly all the misses were "I don't know" when an answer existed.
 
-`python -m pytest tests` runs 259 tests. They include a set where the AI is wrong on purpose and says "yes" to everything, and about 200 ways of not quite saying yes. Gemini and Telegram have also been tested for real. WhatsApp has only been tested against a stand-in.
+`python -m pytest tests` runs 262 tests. They include a set where the AI is wrong on purpose and says "yes" to everything, and about 200 ways of not quite saying yes. Gemini and Telegram have also been tested for real. WhatsApp has only been tested against a stand-in.
 
 ## Settings
 

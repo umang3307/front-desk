@@ -135,6 +135,13 @@ def chat_only():
     return render_template("chat.html")
 
 
+@app.get("/privacy")
+def privacy():
+    if LIVE:  # a real clinic needs its own policy
+        abort(404)
+    return render_template("privacy.html", email=os.environ.get("PRIVACY_EMAIL", "").strip())
+
+
 @app.get("/healthz")
 def health():
     return jsonify(
@@ -206,6 +213,19 @@ def converse(token, text, label=None, lang=None, address=None, wait=0.5):
     return replies
 
 
+ERASE = re.compile(
+    r"\W*(?:please |pls )?(?:delete|erase|remove) (?:all )?my data(?: please| pls)?\W*|\W*mera (?:sara )?data (?:delete|hata)\w*(?: \w+){0,2}\W*|\W*मेरा (?:सारा )?डेटा (?:हटा|डिलीट)\w*(?: \w+){0,2}\W*",
+    re.I,
+)
+ERASED = "Done. Your messages, your name and number, and any visits you booked here are deleted."
+
+
+def erase(token, keep=0):
+    """The privacy page promises this. A real clinic has records to keep, so there the message goes to reception like any other."""
+    with store.connect() as db:
+        store.erase(db, token, keep)
+
+
 SLOW_DOWN = "That's a lot of messages. Give me a minute to catch up."
 
 
@@ -218,6 +238,14 @@ def send():
         label.encode()
     with store.connect() as db:
         token = session_for(db)["token"]
+    if ERASE.fullmatch(text) and not LIVE:
+        with (
+            store.connect() as db
+        ):  # the answer is written first: the page only shows messages newer than the last one it has
+            place = db.execute("SELECT workspace FROM sessions WHERE token=?", (token,)).fetchone()["workspace"]
+            answer = store.say(db, token, place, "desk", text=ERASED)
+        erase(token, answer)
+        return jsonify(ok=True)
     replies = converse(token, text, label, "hi" if data.get("lang") == "hi" else "en", visitor())
     if replies is BUSY or replies is None:
         abort(429, "Still answering your last message." if replies is BUSY else SLOW_DOWN)
@@ -251,7 +279,10 @@ def answer_phone(message_id):
                 text, label = "hello", None
             allowed = bool(text) or store.allow(db, token, 20, 60)
         deliver = telegram.deliver if via == "tg" else whatsapp.deliver
-        if text:
+        if ERASE.fullmatch(text or "") and not LIVE:
+            erase(token)
+            deliver(who, [{"text": ERASED}])
+        elif text:
             replies = converse(token, text, label, wait=30)
             if replies is BUSY:
                 return

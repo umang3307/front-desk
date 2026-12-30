@@ -1423,3 +1423,39 @@ def test_two_prices_asked_two_prices_given():
     assert not mind.left_out("how much is a root canal", "It starts at ₹4,500 per tooth.", pages)
     assert not mind.left_out("implant kitne ka hai", "Hum implant nahi karte.", pages)
     assert not mind.left_out("when are you open", "10 am to 7 pm.", pages)
+
+
+def test_the_privacy_page_says_how_to_delete_and_the_demo_does_it():
+    p = Patient()
+    page = p.http.get("/privacy")
+    assert page.status_code == 200 and "delete my data" in page.text and "Privacy policy" in page.text
+    p.book()
+    p.say("yes")
+    assert p.desk()["visits"]
+    p.say("Delete my data")
+    with store.connect() as db:
+        kept = [json.loads(r["body"])["text"] for r in db.execute("SELECT body FROM messages WHERE session=?", (p.head["X-Session"],))]
+        assert kept == [web.ERASED]
+        assert not db.execute("SELECT 1 FROM appointments WHERE session=?", (p.head["X-Session"],)).fetchone()
+
+
+def test_a_phone_that_asks_is_forgotten_completely(monkeypatch):
+    sent = []
+    monkeypatch.setattr(web.whatsapp, "deliver", lambda who, replies: sent.append(replies[0]["text"]))
+    with store.connect() as db:
+        for n, text in enumerate(("cleaning tomorrow 5pm", "mera data delete kar do")):
+            store.accept(db, f"er{n}", ["wa", "915550001111", text, None])
+        store.accept(db, "other", ["wa", "915550002222", "hi", None])
+    for n in ("er0", "er1", "other"):
+        web.answer_phone(n)
+    assert sent[1] == web.ERASED
+    with store.connect() as db:
+        for table in ("sessions", "messages", "appointments", "gaps", "hits", "inbox"):
+            rows = " ".join(str(tuple(r)) for r in db.execute(f"SELECT * FROM {table}"))
+            assert "915550001111" not in rows, table
+        assert db.execute("SELECT 1 FROM sessions WHERE token='wa:915550002222'").fetchone()
+
+
+def test_deleting_something_else_is_not_deleting_everything():
+    for text in ("delete my appointment", "remove my tooth", "can you delete my data tomorrow at 5 and book cleaning"):
+        assert not web.ERASE.fullmatch(text), text

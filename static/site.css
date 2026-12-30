@@ -159,6 +159,22 @@ footer {
   color: #fff;
   padding: 26px clamp(20px, 5vw, 80px);
 }
+footer a {
+  color: inherit;
+}
+.policy {
+  max-width: 760px;
+  padding-top: 44px;
+  padding-bottom: 72px;
+}
+.policy h1 {
+  font: 700 44px/1.15 Baloo;
+  color: var(--ink);
+}
+.policy h2 {
+  font-size: 25px;
+  margin-top: 34px;
+}
 /* On a wide screen the chat is open from the start, so the page keeps clear of it. */
 @media (min-width: 1100px) {
   body.chatting .sign,

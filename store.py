@@ -117,3 +117,18 @@ def forget_old(db, hours=24):
         db.execute(f"DELETE FROM {table} WHERE workspace IN ({old})", cutoff)
     db.execute("DELETE FROM sessions WHERE created<?", cutoff)
     db.execute("DELETE FROM inbox WHERE at<?", cutoff)
+
+
+def erase(db, token, keep=0):
+    """Everything one person told the demo. On a phone the chat itself goes too, because its name is their number."""
+    db.execute("DELETE FROM messages WHERE session=? AND id<>?", (token, keep))
+    for table in ("appointments", "gaps"):
+        db.execute(f"DELETE FROM {table} WHERE session=?", (token,))
+    db.execute("DELETE FROM hits WHERE who=?", (token,))
+    db.execute("UPDATE sessions SET state='{}' WHERE token=?", (token,))
+    via, _, who = token.partition(":")
+    if via in ("tg", "wa") and who:
+        db.execute("DELETE FROM sessions WHERE token=?", (token,))
+        for row in db.execute("SELECT id, job FROM inbox").fetchall():
+            if [str(part) for part in json.loads(row["job"])[:2]] == [via, who]:
+                db.execute("UPDATE inbox SET job='[]', done=1 WHERE id=?", (row["id"],))

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy | Front Desk demo</title>
+<meta name="description" content="What the Front Desk demo chatbot keeps, why, for how long, and how to delete it.">
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/site.css">
+</head>
+<body>
+<main class="policy wrap">
+  <h1>Privacy policy</h1>
+  <p>Front Desk is a demo of a clinic chatbot, made by Umang Agarwal, a freelance developer in India who works as sparehours. The clinic in it, Marigold Dental, is made up. This page covers the website chat and the same chat on WhatsApp and Telegram.</p>
+  <p><b>Please don't send real health details or anyone's real information.</b> A made-up name and number work just as well.</p>
+  <h2>What is kept</h2>
+  <p>The messages you send, and the name, phone number and visit time you type when you book. On WhatsApp, also the number you write from, and on Telegram, your chat's ID, because the replies are sent there. Your internet address is used for up to an hour to stop misuse.</p>
+  <h2>What it is used for</h2>
+  <p>Only to answer you and to show the booking on the demo's reception screen. It is never sold or used for advertising.</p>
+  <h2>Who else handles it</h2>
+  <p>Render hosts the demo. Google's Gemini reads the messages to work out what you mean, and Google may use them to improve its products. Messages on WhatsApp pass through Meta, and messages on Telegram pass through Telegram. Each has its own privacy policy.</p>
+  <h2>How long it is kept</h2>
+  <p>About a day after you last use the chat. It is often gone sooner, because everything is wiped whenever the demo restarts.</p>
+  <h2 id="delete">How to delete it</h2>
+  <p>Send <b>delete my data</b> in the same chat, on the website, WhatsApp or Telegram. Your messages, name, number and visits in this demo are deleted straight away. Copies held by the companies above follow their own policies.</p>
+  {% if email %}<p>You can also write to <a href="mailto:{{ email }}">{{ email }}</a>.</p>{% endif %}
+  <p>Last changed on 30 December 2026.</p>
+  <p><a href="/">Back to the demo</a></p>
+</main>
+</body>
+</html>
