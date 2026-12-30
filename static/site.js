@@ -33,7 +33,8 @@ async function look() {
         linked = true;
         for (const name of phones) {
           const link = document.getElementById(name);
-          if (links[name]) {
+          const strangers = name === "whatsapp" && links.listed_only && !location.search.includes("whatsapp");
+          if (links[name] && !strangers) {
             link.href = links[name];
             link.hidden = false;
           }

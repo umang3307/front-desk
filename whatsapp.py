@@ -10,7 +10,7 @@ import urllib.error
 import urllib.request
 
 log = logging.getLogger("front-desk")
-last = ""  # the latest reason a message didn't arrive, shown on /healthz
+last = ""  # how the latest message went: "working", or Meta's reason it didn't arrive. Shown on /healthz
 BASE = os.environ.get("WHATSAPP_BASE_URL", "https://graph.facebook.com/v23.0")
 
 
@@ -59,13 +59,16 @@ def problem(error):
     log.warning("WhatsApp message not delivered: %s", last)
 
 
-def failures(update):
-    """Meta says "accepted" at once and reports a failed delivery later, in the same webhook as the messages."""
+def note(update):
+    """Meta says "accepted" at once and reports the delivery, or why it failed, later in the same webhook as the messages."""
+    global last
     for entry in update.get("entry") or []:
         for change in entry.get("changes") or []:
             for status in (change.get("value") or {}).get("statuses") or []:
                 if status.get("status") == "failed":
-                    yield (status.get("errors") or [{}])[0]
+                    problem((status.get("errors") or [{}])[0])
+                elif status.get("status") in ("delivered", "read"):
+                    last = "working"  # an old problem is over
 
 
 def message(reply):

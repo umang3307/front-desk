@@ -1459,3 +1459,110 @@ def test_a_phone_that_asks_is_forgotten_completely(monkeypatch):
 def test_deleting_something_else_is_not_deleting_everything():
     for text in ("delete my appointment", "remove my tooth", "can you delete my data tomorrow at 5 and book cleaning"):
         assert not web.ERASE.fullmatch(text), text
+
+
+def test_the_status_page_forgets_a_problem_once_a_message_arrives(whats, monkeypatch):
+    monkeypatch.setattr(whatsapp, "last", "131031 Business Account locked")
+    for status, shown in (("sent", "131031 Business Account locked"), ("delivered", "working")):
+        body = json.dumps({"entry": [{"changes": [{"value": {"statuses": [{"status": status}]}}]}]}).encode()
+        sign = hmac.new(whatsapp.setting("APP_SECRET").encode(), body, hashlib.sha256).hexdigest()
+        web.app.test_client().post("/hooks/whatsapp", data=body, headers={"Content-Type": "application/json", "X-Hub-Signature-256": "sha256=" + sign})
+        assert web.app.test_client().get("/healthz").json["whatsapp"] == shown
+
+
+def test_a_number_typed_at_the_last_check_is_a_correction(gemini):
+    gemini["reply"] = means("my_visit")  # what the AI made of it on the first real WhatsApp booking
+    p = Patient()
+    p.book()
+    text = p.say("4567890321")[-1]["text"]
+    assert "6, 7, 8 or 9" in text and "9876543210" in text and "Shall I book it?" in text
+    text = p.say("91234 56789")[-1]["text"]
+    assert "9123456789" in text and "9876543210" not in text
+    p.press("/yes")
+    assert [v["phone"] for v in p.desk()["visits"] if v["name"] == "Asha Verma"] == ["9123456789"]
+
+
+def test_asking_for_a_language_switches_and_carries_on(gemini):
+    gemini["reply"] = means("question", unanswered=["tell in english"])
+    p = Patient()
+    for text in ("/book", "/service cleaning", "/day 2027-03-10", "/time 15"):
+        p.say(text)
+    said = p.say("hindi me batao")
+    assert len(said) == 1 and "naam" in said[0]["text"]
+    said = p.say("tell in english")
+    assert len(said) == 1 and "What name should I put it under?" in said[0]["text"]
+    assert "Thanks, Asha Verma" in p.say("Asha Verma")[-1]["text"]
+    assert "नमस्ते" in Patient().say("can you speak hindi")[0]["text"]
+
+
+def test_a_message_that_mentions_a_language_is_not_only_about_it():
+    from patterns import TONGUE
+    for text in ("tell me the price in english", "does the doctor speak english?", "do you speak hindi or english there", "cleaning tomorrow in english"):
+        assert not TONGUE.fullmatch(text), text
+    for text, lang in (("in english please", "en"), ("english", "en"), ("english me batao", "en"), ("speak in Hindi", "hi"), ("hinglish", "hl"), ("हिंदी में बताइए", "hi")):
+        assert TONGUE.fullmatch(text).lastgroup[:2] == lang, text
+
+
+# -- messy chats: replayed from real ones --------------------------------------------
+def test_what_they_say_no_to_is_not_booked():
+    assert booking.find_service("cleaning nahi pata, daant me dard hai") is None
+    assert booking.find_service("cleaning nahi, check-up karna hai") == "checkup"
+    assert booking.find_service("not a cleaning, a filling please") == "filling"
+    assert booking.find_service("cleaning please") == "cleaning"
+
+
+@pytest.mark.parametrize("text,name", [("naam galat likha, Usha Verma", "Usha Verma"), ("my name is wrong, it's Usha", "Usha"), ("naam galat hai: Usha Kulkarni likho", "Usha Kulkarni")])
+def test_a_wrong_name_is_put_right_before_booking(text, name):
+    p = Patient()
+    p.book()
+    assert name in p.say(text)[-1]["text"]
+    p.press("/yes")
+    assert name in [v["name"] for v in p.desk()["visits"]]
+
+
+def test_second_thoughts_about_cancelling():
+    p = Patient()
+    p.book()
+    p.press("/yes")
+    for text in ("no wait keep it", "cancel mat karo", "don't cancel", "rehne do"):
+        assert "Shall I cancel" in p.say("cancel my visit")[-1]["text"]
+        said = p.say(text)[-1]["text"]
+        assert "cancel" not in said.lower() or "still booked" in said, (text, said)
+        assert any(v["name"] == "Asha Verma" for v in p.desk()["visits"]), text
+
+
+def test_why_do_you_need_my_number_gets_an_answer(gemini):
+    gemini["reply"] = means("question", unanswered=["why the number"])
+    p = Patient()
+    for text in ("/book", "/service cleaning", "/day 2027-03-10", "/time 15", "Asha Verma"):
+        p.say(text)
+    for text in ("why do you need my number", "number kyu chahiye"):
+        said = p.say(text)
+        assert len(said) == 2 and "Did you mean" not in said[0]["text"]
+    assert "9876543210" in p.say("9876543210")[-1]["text"]
+
+
+def test_a_question_in_a_booking_never_lists_choices_that_are_not_there():
+    p = Patient()
+    for text in ("/book", "/service cleaning", "/day 2027-03-10", "/time 15"):
+        p.say(text)
+    for text in ("is there someone there for whichever one is the free one", "what about the thing with the times and the prices of it all"):
+        for r in p.say(text):
+            assert "one of these" not in r["text"] or r["chips"], text
+
+
+def test_strangers_are_not_offered_metas_test_number(whats, monkeypatch):
+    p = Patient()
+    for number, listed in (("15556472175", True), ("919812345678", False)):
+        monkeypatch.setenv("WHATSAPP_NUMBER", number)
+        links = p.http.get("/api/phone", headers=p.head).json
+        assert links["listed_only"] is listed and number in links["whatsapp"]
+
+
+def test_pain_while_choosing_a_treatment_books_a_check_up():
+    p = Patient()
+    p.say("/book")
+    said = p.say("cleaning nahi pata, daant me dard hai")[-1]
+    assert any(c["send"].startswith("/day") for c in said["chips"])
+    p.say("kal")
+    assert "naam" in p.say("whichever is free")[-1]["text"] or "name" in p.say("5 pm")[-1]["text"]

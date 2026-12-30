@@ -30,6 +30,7 @@ from patterns import (
     HELLO,
     HUMAN,
     INSTEAD,
+    KEEP,
     LEFTOVER,
     MILK_TOOTH,
     MINE,
@@ -41,8 +42,10 @@ from patterns import (
     SPLIT,
     THANKS,
     TIMED,
+    TONGUE,
     TOOTH_OUT,
     UPSET,
+    WHY_NUMBER,
     chip,
 )
 from words import T
@@ -268,7 +271,7 @@ class Turn(Diary, Understanding):
         if key is None and self.close and set(tokens(self.text)) & set(tokens(self.close[0].title)):
             out = self.quote(self.close[:1], self.t["partly"].format(answer=self.close[0].body))
             return dict(out, kind="careful", chips=chips)
-        if key is None and self.close:
+        if key is None and self.close and not self.state.get("step"):
             return self.reply("close", [chip(s.title, f"/topic {s.id}") for s in self.close] + chips[:1], "careful")
         if key is None:
             self.state["topic"] = "?"  # "how much?" next would be about this, so it can't be answered either
@@ -602,6 +605,22 @@ class Turn(Diary, Understanding):
         if about == "/book" and not step and consent.is_yes(self.raw, "book", {}):
             self.state.pop("offer")
             return self.start()
+        if asked := TONGUE.fullmatch(self.raw):
+            self.speak(asked.lastgroup[:2])
+            return self.next() if step and step != "ask" else self.reply("hello", [self.book_chip()])
+        if self.state.get("offer") == "/cancel" and KEEP.fullmatch(self.raw):
+            self.state.pop("offer")
+            self.state.pop("cancelling", None)
+            return self.reply("kept")
+        if WHY_NUMBER.search(self.raw) and not self.got.phone:
+            why = self.reply("why_number")
+            return [why, self.next(self.t["back"])] if step and step != "ask" else why
+        digits = re.sub(r"[\s().+-]", "", self.raw.translate(booking.DIGITS))
+        if step == "confirm" and not self.state.get("moving") and re.fullmatch(r"\d{7,15}", digits):
+            if not self.got.phone:
+                return self.next(self.t["phone_again"] + "\n\n")
+            self.state["phone"] = self.got.phone  # a bare number at the last check is a correction
+            return self.next(self.t["changed"])
         self.spoke = bool(self.state.pop("spoke", None))
         if self.spoke and step == "confirm" and self.said_yes():
             return self.next()  # reception wrote in between, so "ok" may be meant for them: show the visit again

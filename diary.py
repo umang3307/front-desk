@@ -7,7 +7,7 @@ import time
 import booking
 import consent
 import store
-from patterns import BOOK, COMING, FOR, HALF, HOLD, OPENING, QUESTION, SEE, UPSET, chip
+from patterns import BOOK, COMING, FOR, HALF, HOLD, HURTS, OPENING, QUESTION, SEE, UPSET, chip
 
 MOST_VISITS = 4  # upcoming visits one phone number or one chat can hold
 
@@ -284,6 +284,8 @@ class Diary:
             and (BOOK.search(text) or booking.YES.search(text))
         ):
             got.service, asks = FOR[self.state["topic"]], False  # they asked about it a moment ago
+        if step == "service" and not got.service and (booking.find_reason(self.raw) or HURTS.search(self.raw)):
+            got.service = "checkup"  # pain, or a treatment only a dentist can choose, starts with a check-up
         if step == "day" and booking.ANY.search(text) and not got.when:
             got.day = next(iter(self.days()), None)
         elif step == "time" and booking.ANY.search(text) and not got.when:

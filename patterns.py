@@ -186,6 +186,24 @@ CHILD = re.compile(
     r"|बेटी|बेटा|बेटे|बच्च",
     re.I,
 )
+TONGUE = re.compile(  # a message that only asks for another language
+    r"\W*(?:(?:please|pls|can you|could you|can u|bhai|kindly|ok|sorry) )*(?:(?:tell|speak|talk|reply|say|write|answer|explain|chat|type|continue|switch|change)(?: (?:me|it|this|that|to me|again|please|pls|the language))* )?(?:(?:in|to) )?"
+    r"(?P<en>english)(?: (?:please|pls|me|mein|main|m|bolo|batao|bataiye|boliye|baat karo|karo|only))*\W*"
+    r"|\W*(?:(?:please|pls|can you|could you|can u|kindly) )*(?:tell|speak|talk|reply|say|write|answer|explain|chat|type|continue|switch|change)(?: (?:me|it|this|that|to me|again|the language))*(?: (?:in|to))? (?P<hi>hindi)(?: (?:please|pls|only))*\W*"
+    r"|\W*(?:please |pls |bhai )?(?P<hl>hinglish|hindi)(?: (?:me|mein|main|m|please|pls|bolo|batao|bataiye|boliye|baat karo|karo))*\W*"
+    r"|\W*(?:कृपया )?(?:(?P<hi2>हिंदी|हिन्दी)|(?P<en2>अंग्रेज़ी|अंग्रेजी|इंग्लिश))(?: (?:में|मे|बताइए|बताओ|बोलिए|बोलो|बात करें|बात करो))*\W*",
+    re.I,
+)
+HURTS = re.compile(r"\b(dard|pain\w*|hurt\w*|\w*ache|aching|sore|swollen|swelling|sujan|soojan)\b|दर्द|सूजन", re.I)
+KEEP = re.compile(  # after "Shall I cancel this visit?"
+    r"\W*(?:(?:no|nahi|nahin|wait|sorry|actually|oh|ok|please|pls|नहीं|रुको)\W+)*"
+    r"(?:keep (?:it|the visit|my visit|the appointment|my appointment|that)|don'?t cancel(?: it)?|leave it(?: as it is)?|rehne do|rehne dijiye|mat (?:karo|kar|kijiye|cancel karo)|cancel mat (?:karo|kijiye|karna)|रहने दो|रहने दीजिए|कैंसल मत करो|मत करो)(?: (?:please|pls|na|yaar|then))?\W*",
+    re.I,
+)
+WHY_NUMBER = re.compile(
+    r"\b(why|what for|kyu\w*|kyo\w*|kis ?liye)\b.{0,40}\b(number|phone|mobile|contact)\b|\b(number|phone|mobile)\b.{0,25}\b(kyu\w*|kyo\w*|kis ?liye|what for)\b|नंबर.{0,20}(क्यों|किसलिए)|(क्यों|किसलिए).{0,20}नंबर",
+    re.I,
+)
 ASK_TEAM = re.compile(
     r"\b(ask|check with|tell) (the |your |my )?(team|clinic|reception\w*|staff|doctor|dentist|them)\b"
     r"|\b(team|clinic|reception|doctor) (se|ko) (puch|pooch|bol|bata)\w*|(टीम|क्लिनिक|रिसेप्शन|डॉक्टर) (से|को) (पूछ|बता|बोल)",

@@ -190,7 +190,7 @@ NOT_A_TIME = re.compile(
     re.I,
 )
 ANY = re.compile(
-    r"\b(any ?time|any ?day|anything|earliest|soonest|whenever|asap|first (one|available)|koi bhi"
+    r"\bwhichever\b|\b(any ?time|any ?day|anything|earliest|soonest|whenever|asap|first (one|available)|koi bhi"
     r"|kabhi bhi)\b|कभी भी|कोई भी|सबसे पहले",
     re.I,
 )
@@ -319,11 +319,20 @@ def tidy(text):
 
 
 def find_service(text):
+    text = NOT_THAT.sub(" ", text)
     return next((k for k, s in SERVICES.items() if re.search(s["match"], text, re.I)), None)
+
+
+NOT_THAT = re.compile(  # "cleaning nahi, check-up karna hai": the first one is what they don't want
+    r"\b(?:check-?up|cleaning|scaling|filling|whitening|safai) (?:nahi+n?|nai)\b|\b(?:not|instead of|don'?t want|don'?t need) (?:a |the |any )?(?:check-?up|cleaning|scaling|filling|whitening)\b"
+    r"|(?:चेकअप|चेक-अप|क्लीनिंग|सफ़ाई|सफाई|फिलिंग) नहीं",
+    re.I,
+)
 
 
 def find_services(text):
     """Every treatment they mention, in the order they mention it."""
+    text = NOT_THAT.sub(" ", text)
     found = [(m.start(), key) for key, s in SERVICES.items() if (m := re.search(s["match"], text, re.I))]
     return [key for _, key in sorted(found)]
 
@@ -447,9 +456,21 @@ NAME_FIX = re.compile(
 )
 
 
+NAME_WRONG = re.compile(
+    r"\b(?:naam|name|spelling|नाम)\b[^,.:]{0,12}(?:galat|wrong|incorrect|गलत|ग़लत)[^,.:\-]{0,20}[,.:\-] ?(?:it'?s |it is |sahi (?:naam )?|correct (?:name )?(?:is )?)?((?:[^\W\d_]+ ?){1,3}?)(?: ?\b(?:hai|h|likho|likh do|है))?\W*$",
+    re.I,
+)
+
+
+def corrected_name(text):
+    """The right name, when they say the one we have is wrong: "Asha nahi, Usha Kulkarni likho", "naam galat hai, Usha"."""
+    fixed = NAME_FIX.search(text) or NAME_WRONG.search(text)
+    return clean_name(fixed[1]) if fixed else None
+
+
 def find_name(text, expected=False):
-    if fixed := NAME_FIX.search(text):  # "Asha nahi, Usha Kulkarni likho"
-        return clean_name(fixed[1])
+    if NAME_FIX.search(text) or NAME_WRONG.search(text):
+        return corrected_name(text)
     said = EXPLICIT_NAME.search(text)
     if said and (name := clean_name(said[1])):
         return name

@@ -178,7 +178,7 @@ class Understanding:
         self.speak(m.lang)
         step, offer = self.state.get("step"), self.state.pop("offer", None)
         plain, self.got = self.got, m.visits[0] if m.visits else booking.Details()
-        if booking.NAME_FIX.search(self.raw) and plain.name:
+        if booking.corrected_name(self.raw) and plain.name:
             self.got.name = plain.name  # "Asha nahi, Usha Kulkarni likho": the second one is right
         if m.intent in (
             "book",

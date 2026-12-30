@@ -310,8 +310,7 @@ def from_whatsapp():
         abort(404)
     update = request.get_json(silent=True)
     update = update if isinstance(update, dict) else {}
-    for error in whatsapp.failures(update):
-        whatsapp.problem(error)
+    whatsapp.note(update)
     for message_id, sender, text, label in whatsapp.read(update):
         with store.connect() as db:
             new = store.accept(db, message_id, ["wa", sender, text, label])
@@ -361,6 +360,8 @@ def phone_links():
             code = db.execute("SELECT code FROM links WHERE workspace=?", (place,)).fetchone()["code"]
     return jsonify(
         telegram=f"https://t.me/{bot}" + (f"?start={code}" if code else "") if bot else None,
+        # Meta's free test numbers answer only people on the owner's list, so the page doesn't offer one to strangers.
+        listed_only=number.startswith("1555"),
         whatsapp=f"https://wa.me/{number}?text=" + (f"join%20{code}" if code else "Hello") if number else None,
     )
 
