@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reception, Marigold Dental</title>
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/desk.css">
+</head>
+<body data-live="{{ '1' if live else '' }}">
+<header>
+  <h1>Marigold Dental reception</h1>
+  <nav aria-label="Screens" id="tabs" {% if live %}hidden{% endif %}>
+    <button type="button" data-tab="diary" aria-pressed="true">Diary</button><button type="button" data-tab="questions" aria-pressed="false">Questions <b id="waiting" hidden></b></button><button type="button" data-tab="chats" aria-pressed="false">Chats</button><button type="button" data-tab="info" aria-pressed="false">What the chat says</button>
+  </nav>
+  {% if not live %}<p>Demo with sample patients. <a href="/" target="front-desk-site">Open the website and chat</a></p>{% endif %}
+</header>
+{% if live %}<form id="login">
+  <label for="password">Password</label>
+  <input id="password" type="password" autocomplete="current-password" required>
+  <button class="main">Sign in</button>
+  <p class="error" role="alert"></p>
+</form>{% endif %}
+<div id="alarm" role="alert" hidden></div>
+<main id="screens" {% if live %}hidden{% endif %}>
+  <section data-screen="diary" aria-label="Diary"><div class="tools"><div class="pick" role="group" aria-label="View"><button type="button" data-view="1">Day</button><button type="button" data-view="7">Week</button></div><button type="button" id="back" class="turn" aria-label="Earlier">‹</button><button type="button" id="on" class="turn" aria-label="Later">›</button><button type="button" id="now" hidden>Today</button><b id="shown"></b><span class="legend"><i class="key"></i>Booked by the chat</span><button type="button" id="add" class="main">Add a visit</button></div><div class="scroll"><table id="diary"></table></div><div id="visit" class="visit" role="status"></div></section>
+  <section data-screen="questions" aria-label="Questions" hidden><p class="lead">The chat couldn't answer these. Your reply goes to the patient. Tick the box and the chat gives the same answer to the next person who asks.</p><ul id="gaps"></ul></section>
+  <section data-screen="chats" aria-label="Chats" hidden><ul id="chats"></ul><div id="log"><p class="empty">Pick a chat to read it.</p></div></section>
+  <section data-screen="info" aria-label="What the chat says" hidden><p class="lead">The chat answers from this text. Change a price once and it changes in every language, the price list and the website.</p><p id="also" class="lead" role="status"></p><div class="pick" role="group" aria-label="Language"><button type="button" data-show="en" aria-pressed="true">English</button><button type="button" data-show="hi" aria-pressed="false" lang="hi">हिन्दी</button><button type="button" data-show="hl" aria-pressed="false" lang="hi-Latn">Hinglish</button></div><ul id="info"></ul></section>
+</main>
+<p id="error" class="error" role="alert"></p>
+<dialog id="editor" aria-labelledby="editor-title"><form method="dialog">
+  <h2 id="editor-title"></h2>
+  <p id="who"></p>
+  <label>Dentist<select name="dentist"></select></label>
+  <div class="two"><label>Day<select name="day"></select></label><label>Time<select name="hour"></select></label></div>
+  <div id="person"><label>Patient's name<input name="name" maxlength="60" autocomplete="off"></label>
+  <div class="two"><label>Mobile number<input name="phone" maxlength="20" inputmode="tel" autocomplete="off"></label><label>Visit for<select name="service"></select></label></div></div>
+  <p class="error" role="alert"></p>
+  <div class="ends"><button type="submit" class="main"></button><button type="button" id="block" class="plain">Block this time</button><button type="button" id="away" class="plain">Block the whole day</button><button type="button" id="shut" class="plain">Close</button></div>
+</form></dialog>
+<script src="/static/desk.js" type="module"></script>
+</body>
+</html>

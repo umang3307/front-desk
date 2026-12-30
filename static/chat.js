@@ -1,133 +1,169 @@
+import { api, begin, make, ready } from "./session.js";
 const log = document.getElementById("log");
 const input = document.getElementById("text");
 const errorBox = document.getElementById("error");
 const WORDS = {
-  en: { placeholder: "Ask a question or book a visit", source: "From the clinic's page: ", team: "Answered by the clinic: ", send: "Send",
-        start: ["How much is teeth cleaning?", "Are you open on Sunday?", "Do you have parking?", "Book a visit"] },
-  hi: { placeholder: "सवाल पूछें या विज़िट बुक करें", source: "क्लिनिक की जानकारी से: ", team: "क्लिनिक ने जवाब दिया: ", send: "भेजें",
-        start: ["सफ़ाई का खर्च कितना है?", "क्या रविवार को खुला है?", "क्या पार्किंग है?", "विज़िट बुक करें"] },
+  en: {
+    placeholder: "Type a question",
+    source: "From our page: ",
+    team: "From our staff: ",
+    send: "Send",
+    greeting:
+      "Hello, this is the clinic's chat. Ask me anything about your visit, or tell me when you'd like to come, for example “cleaning tomorrow at 5”.",
+    start: ["How much is cleaning?", "Kal shaam ko time milega?", "Book a visit"],
+  },
+  hi: {
+    placeholder: "सवाल लिखें",
+    source: "हमारी जानकारी से: ",
+    team: "हमारे स्टाफ़ से: ",
+    send: "भेजें",
+    greeting: "नमस्ते, यह क्लिनिक की चैट है। कुछ भी पूछिए, या बताइए कि कब आना है, जैसे “कल 5 बजे सफ़ाई”।",
+    start: ["सफ़ाई का खर्च कितना है?", "क्या रविवार को खुला है?", "विज़िट बुक करें"],
+  },
 };
-let lang = "en", last = 0, busy = false, polling = false, token = "";
-
-// All text goes in through textContent, so nothing a visitor types can run as code.
-function make(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-async function api(path, options = {}) {
-  const response = await fetch(path, { ...options, headers: { "Content-Type": "application/json", "X-Session": token } });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw Object.assign(new Error(data.error || "Something went wrong. Please try again."), { status: response.status });
-  return data;
-}
-
-async function start(fresh) {
-  try { token = (!fresh && sessionStorage.getItem("front-desk")) || ""; } catch { token = ""; }
-  if (!token) {
-    token = (await api("/api/session", { method: "POST" })).token;
-    try { sessionStorage.setItem("front-desk", token); } catch { /* private mode: keep it in memory */ }
-  }
-  window.frontDeskToken = token;
-  window.dispatchEvent(new Event("front-desk-ready"));
-}
+let lang = "en",
+  last = 0,
+  busy = false,
+  polling = false;
 
 function chips(items) {
-  const row = make("div", "chips");
-  for (const item of items) {
-    const button = make("button", "", item.label);
-    button.type = "button";
-    button.onclick = () => send(item.send, item.label);
-    row.append(button);
-  }
-  return row;
+  return make(
+    "div",
+    "chips",
+    ...items.map((item) => {
+      const button = make("button", "", item.label);
+      button.type = "button";
+      button.onclick = () => send(item.send, item.label);
+      return button;
+    }),
+  );
 }
 
-function show(message) {
+function show(message, animate) {
   log.querySelectorAll(".chips").forEach((row) => row.remove()); // old buttons no longer apply
-  log.append(make("div", `msg ${message.role === "patient" ? "me" : message.kind || ""}`, message.text));
+  const mine = message.role === "patient";
+  log.append(make("div", `msg ${mine ? "me" : message.kind || ""}${animate && !mine ? " new" : ""}`, message.text));
   if (message.source) {
-    const box = make("details", "source"), line = make("summary", "", message.source.file.endsWith(".md") ? WORDS[lang].source : WORDS[lang].team);
-    line.append(make("b", "", message.source.title));
-    box.append(line, make("p", "", message.source.text));
-    log.append(box);
+    const ours = message.source.file.endsWith(".md");
+    log.append(
+      make(
+        "details",
+        "source",
+        make("summary", "", (ours ? WORDS[lang].source : WORDS[lang].team) + message.source.title),
+        make("p", "", message.source.text),
+      ),
+    );
   }
   if (message.chips?.length) log.append(chips(message.chips));
 }
 
 function greet() {
   if (last) return;
-  log.replaceChildren(make("div", "msg", lang === "hi"
-    ? "नमस्ते! सवाल पूछें या विज़िट बुक करें। जो मुझे नहीं पता, वह मैं साफ़ बता दूँगा।"
-    : "Hello! Ask me anything about the clinic, or book a visit. If I don't know something, I'll say so."));
-  log.append(chips(WORDS[lang].start.map((text, i) => ({ label: text, send: i === 3 ? "/book" : text }))));
+  log.replaceChildren(
+    make("div", "msg", WORDS[lang].greeting),
+    chips(WORDS[lang].start.map((label, i) => ({ label, send: i === 2 ? "/book" : label }))),
+  );
 }
 
 async function refresh() {
   if (polling) return;
   polling = true;
   try {
-    const { messages } = await api(`/api/messages?after=${last}`);
+    const first = !last,
+      { messages } = await api(`/api/messages?after=${last}`);
+    if (first && messages.length) log.replaceChildren();
     for (const message of messages) {
       if (message.id <= last) continue;
       last = message.id;
-      show(message);
+      show(message, !first);
     }
     if (messages.length) log.scrollTop = log.scrollHeight;
-  } finally { polling = false; }
+  } finally {
+    polling = false;
+  }
 }
 
-async function send(text, label) {
+async function send(text, label, again) {
   if (busy || !text.trim()) return;
   busy = true;
   errorBox.hidden = true;
-  const typing = make("div", "msg typing");
-  typing.append(make("i"), make("i"), make("i"));
-  const mine = make("div", "msg me", label || text);
-  log.querySelectorAll(".chips").forEach((row) => (row.style.display = "none"));
+  const typing = make("div", "msg typing", make("i"), make("i"), make("i")),
+    mine = make("div", "msg me new", label || text);
+  const rows = log.querySelectorAll(".chips");
+  rows.forEach((row) => (row.hidden = true));
   log.append(mine, typing);
   log.scrollTop = log.scrollHeight;
+  const tidy = () => {
+    mine.remove();
+    typing.remove();
+  };
+  if (input.value.trim() === text) input.value = "";
   try {
-    await api("/api/messages", { method: "POST", body: JSON.stringify({ text, label, lang }) });
-    if (input.value === text) input.value = "";
-    await new Promise((done) => setTimeout(done, 350));
+    await api("/api/messages", "POST", { text, label, lang });
     while (polling) await new Promise((done) => setTimeout(done, 30));
-    mine.remove(); typing.remove();
+    tidy();
     await refresh();
-    window.dispatchEvent(new Event("front-desk-changed"));
   } catch (error) {
-    mine.remove(); typing.remove();
-    log.querySelectorAll(".chips").forEach((row) => (row.style.display = ""));
-    if (error.status === 401) {
-      last = 0;
-      await start(true).then(greet, () => {});
+    tidy();
+    rows.forEach((row) => (row.hidden = false));
+    if (error.status === 401 && !again) {
+      // the demo was reset: start afresh and send it again
+      try {
+        last = 0;
+        await begin(true);
+        greet();
+        busy = false;
+        return send(text.startsWith("/") ? "/book" : text, label, true);
+      } catch {
+        /* shown below */
+      }
     }
-    errorBox.textContent = error.status ? error.message : "Can't reach the clinic. Check your connection and try again.";
+    if (!label) input.value = text;
+    errorBox.textContent = error.status
+      ? error.message
+      : "Can't reach the clinic. Check your connection and try again.";
     errorBox.hidden = false;
   }
   busy = false;
   if (matchMedia("(hover:hover)").matches) input.focus();
 }
 
-document.getElementById("ask").onsubmit = (event) => { event.preventDefault(); send(input.value.trim()); };
-document.querySelectorAll("[data-lang]").forEach((button) => (button.onclick = () => {
-  lang = button.dataset.lang;
-  document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", b === button));
-  input.placeholder = WORDS[lang].placeholder;
-  document.querySelector("#ask button").textContent = WORDS[lang].send;
-  log.lang = lang;
-  greet();
-}));
-document.querySelectorAll("[data-tab]").forEach((button) => (button.onclick = () => {
-  document.body.dataset.show = button.dataset.tab;
-  document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-pressed", b === button));
-}));
+document.getElementById("ask").onsubmit = (event) => {
+  event.preventDefault();
+  send(input.value.trim());
+};
+document.querySelectorAll("[data-lang]").forEach(
+  (button) =>
+    (button.onclick = () => {
+      lang = button.dataset.lang;
+      document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", b === button));
+      input.placeholder = WORDS[lang].placeholder;
+      document.querySelector("#ask button").textContent = WORDS[lang].send;
+      log.lang = lang;
+      greet();
+    }),
+);
+if (parent !== window) {
+  const close = document.getElementById("close");
+  close.hidden = false;
+  close.onclick = () => parent.postMessage("front-desk:close", "*"); // carries no data
+}
 
 async function poll() {
-  if (!busy && !document.hidden && token) await refresh().catch(() => {});
-  setTimeout(poll, 2000);
+  if (!busy && !document.hidden && ready()) await refresh().catch(() => {});
+  setTimeout(poll, 2500);
 }
-start().then(refresh).catch((error) => error.status === 401 ? start(true) : Promise.reject(error))
-  .then(greet, (error) => { errorBox.textContent = error.message; errorBox.hidden = false; }).then(poll);
+(async () => {
+  try {
+    await begin();
+    await refresh().catch(async (error) => {
+      if (error.status !== 401) throw error;
+      await begin(true);
+    });
+    greet();
+  } catch (error) {
+    errorBox.textContent = error.message;
+    errorBox.hidden = false;
+  }
+  poll();
+})();

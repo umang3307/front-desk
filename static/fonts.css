@@ -1,0 +1,111 @@
+@font-face {
+  font-family: Yatra;
+  font-display: swap;
+  src: url(fonts/yatra-one-latin-400-normal.woff2);
+  unicode-range: U+0-2FF, U+2000-206F;
+}
+@font-face {
+  font-family: Yatra;
+  font-display: swap;
+  src: url(fonts/yatra-one-devanagari-400-normal.woff2);
+  unicode-range: U+900-97F, U+200C-200D;
+}
+@font-face {
+  font-family: Baloo;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/baloo-2-latin-600-normal.woff2);
+  unicode-range: U+0-2FF, U+2000-206F;
+}
+@font-face {
+  font-family: Baloo;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/baloo-2-devanagari-600-normal.woff2);
+  unicode-range: U+900-97F, U+200C-200D;
+}
+@font-face {
+  font-family: Mukta;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/mukta-latin-400-normal.woff2);
+  unicode-range: U+0-2FF, U+2000-206F;
+}
+@font-face {
+  font-family: Mukta;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/mukta-latin-600-normal.woff2);
+  unicode-range: U+0-2FF, U+2000-206F;
+}
+@font-face {
+  font-family: Mukta;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/mukta-devanagari-400-normal.woff2);
+  unicode-range: U+900-97F, U+200C-200D, U+20B9;
+}
+@font-face {
+  font-family: Mukta;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/mukta-devanagari-600-normal.woff2);
+  unicode-range: U+900-97F, U+200C-200D, U+20B9;
+}
+:root {
+  --marigold: #f7b21a;
+  --ink: #3a1b49;
+  --text: #2b2030;
+  --quiet: #6a5d71;
+  --line: #ddd3e2;
+  --wash: #f6f2f8;
+  --leaf: #1e6e4c;
+  --leaf-wash: #e3f3ea;
+  --alarm: #a81e2d;
+}
+* {
+  box-sizing: border-box;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

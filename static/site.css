@@ -1,0 +1,191 @@
+/* The clinic's website. The top is a painted shop signboard, in both scripts, like the ones above real clinics. */
+@import url(fonts.css);
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  font:
+    400 18px/1.55 Mukta,
+    system-ui,
+    sans-serif;
+  color: var(--text);
+  background: #fff;
+}
+.demo {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+  padding: 8px clamp(16px, 4vw, 48px);
+  display: flex;
+  gap: 4px 20px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.demo p {
+  color: var(--quiet);
+}
+.demo a {
+  font-weight: 600;
+  text-underline-offset: 3px;
+  color: var(--ink);
+}
+.demo .now {
+  color: var(--leaf);
+  font-weight: 600;
+}
+.sign {
+  background: var(--marigold);
+  color: var(--ink);
+  padding: clamp(12px, 1.6vw, 20px);
+}
+.board {
+  border: 3px solid var(--ink);
+  outline: 1.5px solid var(--ink);
+  outline-offset: -10px;
+  min-height: min(600px, 72vh);
+  padding: clamp(30px, 4vw, 56px) clamp(24px, 4vw, 60px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 36px;
+}
+.board h1 {
+  font:
+    400 clamp(50px, 7.4vw, 104px)/1.08 Yatra,
+    Baloo,
+    serif;
+}
+.board h1 span {
+  display: block;
+}
+.board h1 [lang="hi"] {
+  font-size: 0.8em;
+  line-height: 1.4;
+}
+.who {
+  display: flex;
+  gap: 14px 52px;
+  flex-wrap: wrap;
+  font-size: 20px;
+  line-height: 1.35;
+}
+.who b {
+  display: block;
+  font: 600 25px/1.3 Baloo;
+}
+.open {
+  font: 600 22px/1.4 Baloo;
+}
+.wrap {
+  padding: 0 clamp(20px, 5vw, 80px);
+  max-width: 1180px;
+}
+nav.jump {
+  display: flex;
+  gap: 8px 28px;
+  flex-wrap: wrap;
+  padding-top: 20px;
+  padding-bottom: 4px;
+  font-weight: 600;
+}
+nav.jump a {
+  color: var(--ink);
+  text-underline-offset: 5px;
+  text-decoration-color: var(--marigold);
+  text-decoration-thickness: 3px;
+}
+section.wrap {
+  padding-top: 52px;
+}
+h2 {
+  font: 600 34px/1.2 Baloo;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 700px;
+  margin-top: 14px;
+}
+th,
+td {
+  text-align: left;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  vertical-align: baseline;
+}
+thead th {
+  font-size: 16px;
+  color: var(--quiet);
+  padding: 4px 0;
+}
+td:nth-child(2) {
+  color: var(--quiet);
+  padding-right: 16px;
+}
+td:last-child,
+thead th:last-child {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink);
+}
+thead th:last-child {
+  font-weight: 400;
+  color: var(--quiet);
+}
+.note {
+  color: var(--quiet);
+  max-width: 38em;
+  margin-top: 12px;
+}
+.two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 36px 60px;
+  max-width: 760px;
+}
+.two h3 {
+  font: 600 22px/1.3 Baloo;
+  color: var(--ink);
+}
+footer {
+  margin-top: 72px;
+  background: var(--ink);
+  color: #fff;
+  padding: 26px clamp(20px, 5vw, 80px);
+}
+/* On a wide screen the chat is open from the start, so the page keeps clear of it. */
+@media (min-width: 1100px) {
+  body.chatting .sign,
+  body.chatting .wrap {
+    margin-right: 438px;
+  }
+  body.chatting .board h1 {
+    font-size: clamp(50px, 5.9vw, 92px);
+  }
+}
+@media (max-width: 700px) {
+  td:nth-child(2),
+  thead th:nth-child(2) {
+    display: none;
+  }
+  .board {
+    min-height: 0;
+  }
+  h2 {
+    font-size: 29px;
+  }
+  footer {
+    padding-bottom: 96px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

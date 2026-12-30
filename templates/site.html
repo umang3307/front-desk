@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marigold Dental (demo clinic)</title>
+<meta name="description" content="Demo of a clinic chatbot that answers from the clinic's own information and books visits into its diary.">
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/site.css">
+</head>
+<body>
+<div class="demo">
+  <p>Demo. This clinic isn't real, the chat and the diary are.</p>
+  <a href="/desk" target="front-desk-screen" id="to-desk">Open the clinic's screen</a>
+  <span class="now" id="now" role="status"></span>
+  <a id="whatsapp" target="_blank" rel="noopener" hidden>Try it on WhatsApp</a>
+  <a id="telegram" target="_blank" rel="noopener" hidden>Try it on Telegram</a>
+</div>
+<header class="sign">
+  <div class="board">
+    <h1><span lang="hi">मैरीगोल्ड डेंटल</span><span>Marigold Dental</span></h1>
+    <div class="who">
+      <div><b>Dr. Isha Rao</b>General dentistry and children</div>
+      <div><b>Dr. Kabir Sen</b>Root canals and braces</div>
+    </div>
+    <p class="open">Monday to Saturday 10 am to 7 pm, Sunday 10 am to 2 pm<br>14 Lake View Road, first floor<br>Call <a href="tel:{{ phone|replace(' ', '') }}">{{ phone }}</a> (demo number)</p>
+  </div>
+</header>
+<nav class="jump wrap" aria-label="On this page"><a href="#prices">Prices</a><a href="#visit">Your visit</a><a href="#find">Find us</a></nav>
+<main>
+  <section class="wrap" id="prices">
+    <h2>Prices</h2>
+    <table>
+      <thead><tr><th>Treatment</th><th>Time</th><th>Price</th></tr></thead>
+      <tbody>
+        <tr><td>Check-up</td><td>20 minutes</td><td data-price="consultation 0">₹400</td></tr>
+        <tr><td>Teeth cleaning</td><td>40 minutes</td><td data-price="cleaning 0">₹900</td></tr>
+        <tr><td>Filling, per tooth</td><td></td><td data-price="filling 0">from ₹1,200</td></tr>
+        <tr><td>Root canal, per tooth</td><td>usually two visits</td><td data-price="root-canal 0">from ₹4,500</td></tr>
+        <tr><td>Crown, per tooth</td><td>usually two visits</td><td data-price="crowns 0">from ₹6,000</td></tr>
+        <tr><td>Tooth removal</td><td></td><td data-price="crowns 1">from ₹800</td></tr>
+        <tr><td>Whitening</td><td>60 minutes</td><td data-price="whitening 0">₹7,000</td></tr>
+        <tr><td>Metal braces</td><td>pay monthly</td><td data-price="braces 0">from ₹35,000</td></tr>
+        <tr><td>Clear aligners</td><td>pay monthly</td><td data-price="braces 1">from ₹90,000</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Start treatment on the day of your check-up and we take the <span data-price="consultation 0">₹400</span> off your bill.</p>
+  </section>
+  <section class="wrap" id="visit">
+    <h2>Your visit</h2>
+    <div class="two">
+      <div><h3>Bring with you</h3><p>A photo ID, any earlier dental X-rays, and a list of the medicines you take.</p></div>
+      <div><h3>Paying</h3><p>UPI, card or cash. You get an itemised bill for your insurance claim.</p></div>
+      <div><h3>Children</h3><p>We see children from age 3. A parent or guardian stays with them.</p></div>
+      <div><h3>Changing your time</h3><p>Free up to 4 hours before.</p></div>
+    </div>
+  </section>
+  <section class="wrap" id="find">
+    <h2>Find us</h2>
+    <p>14 Lake View Road, first floor, above the stationery shop. There is a lift.</p>
+  </section>
+</main>
+<footer>Marigold Dental is a made-up clinic. The site shows a chatbot by Umang Agarwal, which also answers on Telegram and is built for WhatsApp through Meta’s official API.</footer>
+<script src="/static/widget.js" data-open="wide" defer></script>
+<script src="/static/site.js" type="module"></script>
+</body>
+</html>
